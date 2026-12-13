@@ -32,6 +32,7 @@ from src.modeling.v3_feature_contract import (
 from src.network_env.gnn_forecast_adapter import GNNForecastAdapter
 from src.network_env.live_forecast_adapter import LiveForecastAdapter
 from src.network_env.v3_forecast_adapter import V3ForecastAdapter
+from src.dashboard.api.frozen_replay import FrozenReplay
 from src.controller.live_mpc_orchestrator import (
     SAFETY_STATUS_NOT_APPLIED_ADAPTER_ERROR,
     ControllerStatus,
@@ -398,8 +399,8 @@ class GlobalSimulationState:
     def _replay_adapter(self) -> V3ForecastAdapter:
         """The shared, READ-ONLY V3 artifact reader (constructed once)."""
         if self._v3_replay_adapter is None:
-            self._v3_replay_adapter = V3ForecastAdapter(
-                str(_PROJECT_ROOT), artifact_path=self.V3_PREDICTIONS_ARTIFACT
+            self._v3_replay_adapter = FrozenReplay(
+                str(_PROJECT_ROOT), artifact_path=self.V3_PREDICTIONS_ARTIFACT,
             )
         return self._v3_replay_adapter
 
@@ -464,7 +465,7 @@ class GlobalSimulationState:
         if date is None:
             return self._replay_unavailable(
                 "REPLAY_ARTIFACT_INCOMPLETE",
-                "No date in the frozen V3 artifact carries all three horizons for "
+                "No complete replay snapshot for this simulation day across "
                 "all four reservoirs. Nothing was substituted.",
                 live_names,
             )
@@ -1496,7 +1497,7 @@ class GlobalSimulationState:
         decision = self.last_control_decision
         if self.mode != "AI" or decision is None or not getattr(decision, "control_applied", False):
             info["action_check_note"] = (
-                "NO_CONTROLLER_ACTION_FOR_THIS_STEP: manual operator gates were applied"
+                "NO_CONTROLLER_ACTION_FOR_THIS_STEP: AUTO produced no applicable MPC action. See final_safety for the checked gate vector."
                 if self.mode == "AI" else
                 "NO_CONTROLLER_ACTION_FOR_THIS_STEP: MANUAL mode applies operator gates"
             )
