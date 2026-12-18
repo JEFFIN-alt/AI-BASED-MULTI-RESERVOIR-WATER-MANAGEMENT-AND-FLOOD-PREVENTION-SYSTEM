@@ -546,7 +546,7 @@ This is the **current implementation roadmap** (not a quotation of an earlier pl
 
 ## License
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+This project is licensed under the **RROPRIETARY LICENSE** — see the [LICENSE](LICENSE) file for details.
 
 ---
 
